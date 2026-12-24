@@ -1,6 +1,6 @@
-
 from flask import Flask, jsonify, request
 from flask_cors import CORS
+from psycopg2.extras import RealDictCursor
 from database import get_connection, create_table
 
 app = Flask(__name__)
@@ -16,10 +16,7 @@ def home():
 
 @app.route("/api/health")
 def health():
-    return jsonify({
-        "status": "success",
-        "message": "LocalFix backend is running!"
-    })
+    return jsonify({"status": "success", "message": "LocalFix backend is running!"})
 
 
 @app.route("/api/reports", methods=["POST"])
@@ -27,22 +24,14 @@ def create_report():
     data = request.get_json(silent=True)
 
     if not isinstance(data, dict):
-        return jsonify({
-            "status": "error",
-            "message": "Invalid JSON data"
-        }), 400
+        return jsonify({"status": "error", "message": "Invalid JSON data"}), 400
 
-    required_fields = [
-        "title", "description", "category",
-        "province", "district", "municipality", "ward"
-    ]
+    fields = ["title", "description", "category",
+              "province", "district", "municipality", "ward"]
 
-    for field in required_fields:
+    for field in fields:
         if not str(data.get(field, "")).strip():
-            return jsonify({
-                "status": "error",
-                "message": f"{field} is required"
-            }), 400
+            return jsonify({"status": "error", "message": f"{field} is required"}), 400
 
     connection = get_connection()
     cursor = connection.cursor()
@@ -52,18 +41,11 @@ def create_report():
             title, description, category,
             province, district, municipality, ward
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?)
-    """, (
-        data["title"].strip(),
-        data["description"].strip(),
-        data["category"].strip(),
-        data["province"].strip(),
-        data["district"].strip(),
-        data["municipality"].strip(),
-        str(data["ward"]).strip()
-    ))
+        VALUES (%s, %s, %s, %s, %s, %s, %s)
+        RETURNING id
+    """, [str(data[field]).strip() for field in fields])
 
-    report_id = cursor.lastrowid
+    report_id = cursor.fetchone()[0]
     connection.commit()
     connection.close()
 
@@ -77,12 +59,9 @@ def create_report():
 @app.route("/api/reports", methods=["GET"])
 def get_reports():
     connection = get_connection()
-    connection.row_factory = __import__("sqlite3").Row
-
-    cursor = connection.cursor()
+    cursor = connection.cursor(cursor_factory=RealDictCursor)
     cursor.execute("SELECT * FROM reports ORDER BY id DESC")
-
-    reports = [dict(row) for row in cursor.fetchall()]
+    reports = cursor.fetchall()
     connection.close()
 
     return jsonify(reports)

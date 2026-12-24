@@ -1,16 +1,9 @@
-
-import sqlite3
-from pathlib import Path
-
-# Find the main project folder
-BASE_DIR = Path(__file__).resolve().parent.parent
-
-# Store the database inside the database folder
-DATABASE_PATH = BASE_DIR / "database" / "localfix.db"
+import os
+import psycopg2
 
 
 def get_connection():
-    return sqlite3.connect(DATABASE_PATH)
+    return psycopg2.connect(os.environ["DATABASE_URL"])
 
 
 def create_table():
@@ -19,7 +12,7 @@ def create_table():
 
     cursor.execute("""
         CREATE TABLE IF NOT EXISTS reports (
-            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            id SERIAL PRIMARY KEY,
             title TEXT NOT NULL,
             description TEXT NOT NULL,
             category TEXT NOT NULL,
@@ -32,11 +25,8 @@ def create_table():
         )
     """)
 
+    # Blocks Supabase's public API from reading this table directly
+    cursor.execute("ALTER TABLE reports ENABLE ROW LEVEL SECURITY")
+
     connection.commit()
     connection.close()
-
-
-if __name__ == "__main__":
-    create_table()
-    print("LocalFix database and reports table created successfully!")
-
