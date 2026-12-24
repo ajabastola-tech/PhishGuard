@@ -1,83 +1,157 @@
 
-// Example community reports
+// LocalFix API address
+const API_URL = "http://127.0.0.1:5000/api/reports";
 
-const reports = [
-    {
-        title: "Damaged Road",
-        location: "Kathmandu, Bagmati",
-        category: "Roads",
-        status: "Pending"
-    },
+// Select HTML elements
+const reportList = document.getElementById("report-list");
+const totalReports = document.getElementById("total-reports");
+const resolvedReports = document.getElementById("resolved-reports");
 
-    {
-        title: "Broken Streetlight",
-        location: "Pokhara, Gandaki",
-        category: "Streetlights",
-        status: "Resolved"
-    },
+const problemForm = document.getElementById("problem-form");
+const formMessage = document.getElementById("form-message");
+const submitButton = document.getElementById("submit-btn");
 
-    {
-        title: "Garbage Collection Issue",
-        location: "Bharatpur, Bagmati",
-        category: "Waste Management",
-        status: "In Progress"
+
+// Display reports received from the database
+function displayReports(reports) {
+
+    reportList.innerHTML = "";
+
+    reports.forEach(function(report) {
+
+        const card = document.createElement("div");
+        card.className = "report-card";
+
+        const title = document.createElement("h3");
+        title.textContent = report.title;
+
+        const location = document.createElement("p");
+        location.textContent =
+            `📍 ${report.municipality}, ${report.district}, ${report.province}`;
+
+        const category = document.createElement("p");
+        category.textContent = "Category: " + report.category;
+
+        const ward = document.createElement("p");
+        ward.textContent = "Ward: " + report.ward;
+
+        const status = document.createElement("span");
+        status.className = "status";
+
+        if (report.status === "Resolved") {
+            status.classList.add("resolved");
+        } else if (report.status === "In Progress") {
+            status.classList.add("in-progress");
+        }
+
+        status.textContent = report.status;
+
+        card.appendChild(title);
+        card.appendChild(location);
+        card.appendChild(category);
+        card.appendChild(ward);
+        card.appendChild(status);
+
+        reportList.appendChild(card);
+    });
+
+    // Update statistics using real database reports
+    totalReports.textContent = reports.length;
+
+    resolvedReports.textContent = reports.filter(function(report) {
+        return report.status === "Resolved";
+    }).length;
+}
+
+
+// Get reports from Flask
+async function loadReports() {
+
+    try {
+
+        const response = await fetch(API_URL);
+
+        if (!response.ok) {
+            throw new Error("Could not load reports.");
+        }
+
+        const reports = await response.json();
+
+        displayReports(reports);
+
+    } catch (error) {
+
+        console.error("Error loading reports:", error);
+
+        reportList.textContent =
+            "Unable to load reports. Please check that the backend is running.";
     }
-];
+}
 
 
-// Select the report container
+// Submit a new report to Flask
+problemForm.addEventListener("submit", async function(event) {
 
-const reportList =
-    document.getElementById("report-list");
+    event.preventDefault();
 
+    // Collect form values
+    const report = {
+        title: document.getElementById("title").value.trim(),
+        description: document.getElementById("description").value.trim(),
+        category: document.getElementById("category").value,
+        province: document.getElementById("province").value.trim(),
+        district: document.getElementById("district").value.trim(),
+        municipality: document.getElementById("municipality").value.trim(),
+        ward: document.getElementById("ward").value.trim()
+    };
 
-// Display each report
+    formMessage.textContent = "Submitting your report...";
+    submitButton.disabled = true;
 
-reports.forEach(function(report) {
+    try {
 
-    const card = document.createElement("div");
+        const response = await fetch(API_URL, {
+            method: "POST",
 
-    card.className = "report-card";
+            headers: {
+                "Content-Type": "application/json"
+            },
 
-    // Create elements safely
+            body: JSON.stringify(report)
+        });
 
-    const title = document.createElement("h3");
-    title.textContent = report.title;
+        const result = await response.json();
 
-    const location = document.createElement("p");
-    location.textContent = "📍 " + report.location;
+        if (!response.ok) {
+            throw new Error(result.message || "Report submission failed.");
+        }
 
-    const category = document.createElement("p");
-    category.textContent = "Category: " + report.category;
+        formMessage.textContent =
+            "Success! Your report has been submitted.";
 
-    const status = document.createElement("span");
+        formMessage.style.color = "green";
 
-    status.className = "status";
+        // Clear the form
+        problemForm.reset();
 
-    if (report.status === "Resolved") {
-        status.classList.add("resolved");
+        // Reload reports from the database
+        await loadReports();
+
+    } catch (error) {
+
+        console.error("Submission error:", error);
+
+        formMessage.textContent = error.message ||
+            "Something went wrong. Please try again.";
+
+        formMessage.style.color = "red";
+
+    } finally {
+
+        submitButton.disabled = false;
     }
-
-    status.textContent = report.status;
-
-    // Add elements to card
-
-    card.appendChild(title);
-    card.appendChild(location);
-    card.appendChild(category);
-    card.appendChild(status);
-
-    reportList.appendChild(card);
-
 });
 
 
-// Calculate example statistics
-
-document.getElementById("total-reports").textContent =
-    reports.length;
-
-document.getElementById("resolved-reports").textContent =
-    reports.filter(function(report) {
-        return report.status === "Resolved";
-    }).length;
+// Load saved reports when the website opens
+loadReports();
