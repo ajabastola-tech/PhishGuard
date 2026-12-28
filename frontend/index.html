@@ -1,95 +1,76 @@
-<!-- REPORT FORM PLACEHOLDER -->
 
-<!-- REPORT SUBMISSION FORM -->
-<section class="report-intro" id="report-form">
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <div class="section-heading">
-        <span>MAKE A DIFFERENCE</span>
-        <h2>Report a Community Problem</h2>
-        <p>Tell us about an issue in your community.</p>
-    </div>
+    <title>PhishGuard | Website Security Scanner</title>
 
-    <form id="problem-form">
+    <link rel="stylesheet" href="style.css">
+</head>
 
-        <div class="form-group">
-            <label for="title">Problem Title</label>
-            <input
-                type="text"
-                id="title"
-                placeholder="Example: Damaged road"
-                required
-            >
-        </div>
+<body>
 
-        <div class="form-group">
-            <label for="description">Description</label>
-            <textarea
-                id="description"
-                placeholder="Describe the problem..."
-                required
-            ></textarea>
-        </div>
+    <header>
+        <h2>🛡️ PhishGuard</h2>
+        <span>Website Security Scanner</span>
+    </header>
 
-        <div class="form-group">
-            <label for="category">Category</label>
-            <select id="category" required>
-                <option value="">Select a category</option>
-                <option value="Roads">Roads</option>
-                <option value="Water Supply">Water Supply</option>
-                <option value="Streetlights">Streetlights</option>
-                <option value="Waste Management">Waste Management</option>
-                <option value="Drainage">Drainage</option>
-                <option value="Other Issues">Other Issues</option>
-            </select>
-        </div>
+    <main>
+        <section class="hero">
+            <p class="tagline">YOUR FIRST LINE OF DEFENSE</p>
 
-        <div class="form-group">
-            <label for="province">Province</label>
-            <input
-                type="text"
-                id="province"
-                placeholder="Example: Koshi"
-                required
-            >
-        </div>
+            <h1>Is this website <span>safe?</span></h1>
 
-        <div class="form-group">
-            <label for="district">District</label>
-            <input
-                type="text"
-                id="district"
-                placeholder="Example: Morang"
-                required
-            >
-        </div>
+            <p class="description">
+                Analyze suspicious URLs and discover potential
+                phishing indicators before visiting a website.
+            </p>
 
-        <div class="form-group">
-            <label for="municipality">Municipality</label>
-            <input
-                type="text"
-                id="municipality"
-                placeholder="Example: Biratnagar"
-                required
-            >
-        </div>
+            <div class="scanner">
+                <input
+                    type="text"
+                    id="urlInput"
+                    placeholder="Enter website URL (https://example.com)"
+                >
 
-        <div class="form-group">
-            <label for="ward">Ward Number</label>
-            <input
-                type="number"
-                id="ward"
-                min="1"
-                placeholder="Example: 5"
-                required
-            >
-        </div>
+                <button id="scanButton" onclick="scanWebsite()">
+                    Scan Website
+                </button>
+            </div>
 
-        <button type="submit" class="primary-btn" id="submit-btn">
-            Submit Report
-        </button>
+            <p id="status"></p>
+        </section>
 
-        <p id="form-message" role="status"></p>
+        <section id="results" class="results hidden">
 
-    </form>
+            <h2>Scan Results</h2>
 
-</section>
+            <div class="score-card">
+                <h3>Risk Score</h3>
+                <div id="score">0/100</div>
+                <h3 id="riskLevel">Low Risk</h3>
+            </div>
+
+            <div class="details">
+                <p><strong>Domain:</strong> <span id="domain"></span></p>
+                <p><strong>HTTPS:</strong> <span id="https"></span></p>
+            </div>
+
+            <h3>Detected Indicators</h3>
+            <ul id="findings"></ul>
+
+            <p id="disclaimer"></p>
+
+        </section>
+    </main>
+
+    <footer>
+        <p>PhishGuard © 2026 | Built with Python and Web Technologies</p>
+    </footer>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
